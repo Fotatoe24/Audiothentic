@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Mic, Square, Upload, Sparkles, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Mic, Square, Upload, Sparkles, ShieldCheck, ShieldAlert, X } from "lucide-react";
 
 const STORAGE_KEY = "audiothentic-state-v1";
 const MAX_HISTORY = 12;
@@ -71,6 +71,17 @@ export default function Audiothentic() {
     setAudioBlob(blob);
     setAudioURL(url);
     setClipLabel(label || "");
+    setResult(null);
+    setError("");
+  }
+
+  function clearClip() {
+    if (audioURL) {
+      URL.revokeObjectURL(audioURL);
+    }
+    setAudioBlob(null);
+    setAudioURL(null);
+    setClipLabel("");
     setResult(null);
     setError("");
   }
@@ -396,8 +407,18 @@ export default function Audiothentic() {
 
         .au-recording-active { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; width: 100%; }
 
-        .au-clip-label { font-size: 12px; color: var(--text-dim); margin-top: 10px; }
+        .au-clip-label {
+          font-size: 12px; color: var(--text-dim); margin-top: 10px;
+          display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
         .au-clip-label b { color: var(--text); font-weight: 600; }
+        .au-clear-btn {
+          display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px;
+          font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: transparent;
+          color: var(--text-dim); cursor: pointer; transition: border-color .15s, color .15s;
+        }
+        .au-clear-btn:hover { border-color: var(--mismatch); color: var(--mismatch); }
+        .au-clear-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .au-player-row {
           margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
@@ -531,7 +552,12 @@ export default function Audiothentic() {
             </div>
 
             {clipLabel && (
-              <div className="au-clip-label">Loaded: <b>{clipLabel}</b></div>
+              <div className="au-clip-label">
+                Loaded: <b>{clipLabel}</b>
+                <button className="au-clear-btn" onClick={clearClip} disabled={loading} aria-label="Clear clip">
+                  <X size={12} /> Clear
+                </button>
+              </div>
             )}
 
             {audioURL && (
