@@ -365,13 +365,36 @@ export default function Audiothentic() {
         .au-canvas-wrap { flex: 1; min-width: 160px; height: 46px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
         input[type="file"] { display: none; }
 
-        .au-dropzone {
-          margin-top: 16px; border: 1.5px dashed var(--border); border-radius: 12px; padding: 24px;
-          text-align: center; transition: border-color .15s, background .15s; cursor: pointer;
+        .au-dropbox {
+          border: 1.5px dashed var(--border); border-radius: 16px; padding: 40px 24px;
+          display: flex; flex-direction: column; align-items: center; gap: 14px;
+          text-align: center; transition: border-color .15s, background .15s;
         }
-        .au-dropzone.dragging { border-color: var(--signal); background: var(--signal-dim); }
-        .au-dropzone-text { font-size: 12.5px; color: var(--text-dim); }
-        .au-dropzone-text b { color: var(--text); }
+        .au-dropbox.dragging { border-color: var(--signal); background: var(--signal-dim); }
+
+        .au-dropbox-clickable { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+        .au-dropbox-icon {
+          width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+          display: flex; align-items: center; justify-content: center; color: var(--text);
+        }
+        .au-dropbox-title { font-size: 14px; font-weight: 600; color: var(--text); }
+        .au-dropbox-sub { font-size: 12px; color: var(--text-dim); }
+
+        .au-divider { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 220px; }
+        .au-divider::before, .au-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .au-divider span {
+          font-size: 11px; color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border);
+          border-radius: 20px; padding: 3px 12px;
+        }
+
+        .au-record-btn {
+          display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 10px;
+          font-size: 13.5px; font-weight: 600; border: 1px solid var(--border); background: var(--bg);
+          color: var(--text); cursor: pointer; transition: border-color .15s, opacity .15s;
+        }
+        .au-record-btn:hover { border-color: var(--signal); }
+
+        .au-recording-active { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; width: 100%; }
 
         .au-clip-label { font-size: 12px; color: var(--text-dim); margin-top: 10px; }
         .au-clip-label b { color: var(--text); font-weight: 600; }
@@ -474,34 +497,38 @@ export default function Audiothentic() {
               Your audio is sent to the backend, run through the same MFCC feature extraction pipeline as training, and classified as real or AI-generated.
             </div>
 
-            <div className="au-record-row">
-              {!isRecording ? (
-                <button className="au-btn primary" onClick={startRecording}>
-                  <Mic size={15} /> Start recording
-                </button>
-              ) : (
-                <button className="au-btn rec" onClick={stopRecording}>
-                  <Square size={15} /> Stop ({formatTime(recSeconds)})
-                </button>
-              )}
-              <div className="au-canvas-wrap">
-                <canvas ref={canvasRef} width={600} height={46} style={{ width: "100%", height: "100%" }} />
-              </div>
-            </div>
-
-            <label
-              htmlFor="au-upload"
-              className={`au-dropzone ${isDragging ? "dragging" : ""}`}
+            <div
+              className={`au-dropbox ${isDragging ? "dragging" : ""}`}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
             >
-              <div className="au-dropzone-text">
-                <Upload size={16} style={{ marginBottom: 6 }} />
-                <div><b>Drag & drop</b> a .wav file here, or click to browse</div>
-              </div>
+              <label htmlFor="au-upload" className="au-dropbox-clickable">
+                <div className="au-dropbox-icon">
+                  <Upload size={20} />
+                </div>
+                <div className="au-dropbox-title">Click to upload, or drag and drop</div>
+                <div className="au-dropbox-sub">.wav audio files</div>
+              </label>
               <input id="au-upload" type="file" accept="audio/*,.wav" onChange={handleUpload} />
-            </label>
+
+              <div className="au-divider"><span>or</span></div>
+
+              {!isRecording ? (
+                <button className="au-record-btn" onClick={startRecording}>
+                  <Mic size={15} /> Record audio
+                </button>
+              ) : (
+                <div className="au-recording-active">
+                  <button className="au-btn rec" onClick={stopRecording}>
+                    <Square size={15} /> Stop ({formatTime(recSeconds)})
+                  </button>
+                  <div className="au-canvas-wrap">
+                    <canvas ref={canvasRef} width={600} height={46} style={{ width: "100%", height: "100%" }} />
+                  </div>
+                </div>
+              )}
+            </div>
 
             {clipLabel && (
               <div className="au-clip-label">Loaded: <b>{clipLabel}</b></div>
