@@ -67,6 +67,12 @@ export default function Audiothentic() {
     })();
   }, [apiUrl, history, demoMode, loaded]);
 
+  useEffect(() => {
+    if (isRecording) {
+      drawLiveWaveform();
+    }
+  }, [isRecording]);
+
   function resetForNewClip(blob, url, label) {
     setAudioBlob(blob);
     setAudioURL(url);
@@ -114,7 +120,6 @@ export default function Audiothentic() {
       analyser.fftSize = 128;
       source.connect(analyser);
       analyserRef.current = analyser;
-      drawLiveWaveform();
     } catch (e) {
       setError("Microphone access failed: " + e.message);
     }
